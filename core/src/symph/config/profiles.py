@@ -16,9 +16,9 @@ PROFILES: dict[str, ProfileOverrides] = {
             "cors_origins": ["*"],
         },
         "auth": {
-            "mode": "none",
-            "token_expire_minutes": 1440,
-            "refresh_expire_days": 30,
+            "enabled": False,
+            "access_token_expire_minutes": 1440,
+            "refresh_token_expire_days": 30,
         },
         "logging": {
             "level": "info",
@@ -37,8 +37,8 @@ PROFILES: dict[str, ProfileOverrides] = {
             "cors_origins": ["*"],
         },
         "auth": {
-            "mode": "none",
-            "token_expire_minutes": 1440,
+            "enabled": False,
+            "access_token_expire_minutes": 1440,
         },
         "logging": {
             "level": "debug",
@@ -60,7 +60,7 @@ PROFILES: dict[str, ProfileOverrides] = {
             "cors_origins": ["*"],
         },
         "auth": {
-            "mode": "none",
+            "enabled": False,
         },
         "logging": {
             "level": "debug",
@@ -80,9 +80,9 @@ PROFILES: dict[str, ProfileOverrides] = {
             "rate_limit": "1000/hour",
         },
         "auth": {
-            "mode": "jwt",
-            "token_expire_minutes": 60,
-            "refresh_expire_days": 7,
+            "enabled": True,
+            "access_token_expire_minutes": 60,
+            "refresh_token_expire_days": 7,
         },
         "logging": {
             "level": "warning",
@@ -102,9 +102,9 @@ PROFILES: dict[str, ProfileOverrides] = {
             "rate_limit": "5000/hour",
         },
         "auth": {
-            "mode": "jwt",
-            "token_expire_minutes": 30,
-            "refresh_expire_days": 1,
+            "enabled": True,
+            "access_token_expire_minutes": 30,
+            "refresh_token_expire_days": 1,
         },
         "logging": {
             "level": "warning",

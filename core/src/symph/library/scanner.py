@@ -103,7 +103,6 @@ class LibraryScanner:
                     continue
 
                 rel_path = str(file_result.path.relative_to(lib_path))
-                file_size = file_result.parsed.size
                 checksum = file_result.full_hash
                 fast_hash = file_result.fast_hash
 

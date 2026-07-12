@@ -11,13 +11,23 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 DEFAULT_DATA_DIR = Path.home() / ".symph"
 
 
+class CorsConfig(BaseModel):
+    allow_origins: list[str] = Field(default=["*"], description="Allowed CORS origins")
+    allow_methods: list[str] = Field(default=["*"], description="Allowed CORS methods")
+    allow_headers: list[str] = Field(default=["*"], description="Allowed CORS headers")
+
+
+class RateLimitConfig(BaseModel):
+    enabled: bool = Field(default=False, description="Enable rate limiting")
+    max_requests: int = Field(default=100, ge=1, description="Max requests per window")
+    window_seconds: int = Field(default=60, ge=1, description="Rate limit window in seconds")
+
+
 class ServerConfig(BaseModel):
     host: str = Field(default="127.0.0.1", description="Bind address")
     port: int = Field(default=8000, ge=1, le=65535, description="Bind port")
     reload: bool = Field(default=False, description="Auto-reload on file changes")
     workers: int = Field(default=1, ge=1, le=64, description="Number of worker processes")
-    cors_origins: list[str] = Field(default=["*"], description="Allowed CORS origins")
-    rate_limit: str | None = Field(default=None, description="Rate limit string (e.g. '100/hour')")
 
 
 class DatabaseConfig(BaseModel):
@@ -31,10 +41,12 @@ class DatabaseConfig(BaseModel):
 
 
 class AuthConfig(BaseModel):
-    mode: Literal["none", "jwt"] = Field(default="none", description="Authentication mode")
-    secret_key: str = Field(default="", description="JWT signing key (auto-generated if empty)")
-    token_expire_minutes: int = Field(default=1440, ge=1, description="Access token TTL")
-    refresh_expire_days: int = Field(default=30, ge=1, description="Refresh token TTL")
+    enabled: bool = Field(default=False, description="Enable authentication")
+    jwt_secret: str = Field(default="change-me-in-production", description="JWT signing secret")
+    jwt_algorithm: str = Field(default="HS256")
+    access_token_expire_minutes: int = Field(default=15, ge=1, description="Access token TTL")
+    refresh_token_expire_days: int = Field(default=7, ge=1, description="Refresh token TTL")
+    bcrypt_rounds: int = Field(default=12, ge=4, le=31, description="Bcrypt hash rounds")
 
 
 class LoggingConfig(BaseModel):
@@ -100,6 +112,8 @@ class SymphConfig(BaseSettings):
         extra="ignore",
     )
 
+    cors: CorsConfig = CorsConfig()
+    rate_limit: RateLimitConfig = RateLimitConfig()
     server: ServerConfig = ServerConfig()
     database: DatabaseConfig = DatabaseConfig()
     auth: AuthConfig = AuthConfig()
