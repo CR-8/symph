@@ -1,0 +1,32 @@
+services:
+  symph:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: symph
+    ports:
+      - "8000:8000"
+    volumes:
+      - symph_data:/data
+      - ${SYMPH_MEDIA_PATH:-./media}:/media:ro
+    environment:
+      - SYMPH_SERVER__HOST=0.0.0.0
+      - SYMPH_SERVER__PORT=8000
+      - SYMPH_DATABASE__URL=sqlite+aiosqlite:////data/symph.db
+      - SYMPH_STORAGE__LIBRARY_PATH=/media
+      - SYMPH_STORAGE__TEMP_PATH=/tmp/symph
+      - SYMPH_STREAMING__CACHE_DIR=/tmp/symph/transcode
+      - SYMPH_DATA_DIR=/data
+      - SYMPH_AUTH__ENABLED=${SYMPH_AUTH__ENABLED:-false}
+      - SYMPH_AUTH__JWT_SECRET=${SYMPH_AUTH__JWT_SECRET:-change-me-in-production}
+      - SYMPH_LOGGING__LEVEL=${SYMPH_LOGGING__LEVEL:-info}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/admin/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  symph_data:
