@@ -1,0 +1,18 @@
+# Core
+/core/ @symph/maintainers-core
+
+# CLI
+/cli/ @symph/maintainers-cli
+
+# SDK
+/sdk/ @symph/maintainers-sdk
+
+# Mobile App
+/apps/mobile/ @symph/maintainers-mobile
+
+# Documentation
+/docs/ @symph/maintainers-docs
+/specs/ @symph/maintainers-docs
+
+# GitHub configuration
+/.github/ @symph/maintainers-core

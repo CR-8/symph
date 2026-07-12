@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install uv
+        run: pip install uv
+      - name: Install dependencies
+        run: |
+          uv sync --directory core
+          uv sync --directory cli
+          uv sync --directory sdk
+      - name: Run Ruff
+        run: uv run --directory core ruff check .
+      - name: Check formatting
+        run: uv run --directory core ruff format --check .
+
+  typecheck:
+    name: Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install uv
+        run: pip install uv
+      - name: Install dependencies
+        run: |
+          uv sync --directory core
+          uv sync --directory cli
+          uv sync --directory sdk
+      - name: Run mypy (core)
+        run: uv run --directory core mypy src/ --config-file ../mypy.ini
+      - name: Run mypy (cli)
+        run: uv run --directory cli mypy symph/ --config-file ../mypy.ini
+      - name: Run mypy (sdk)
+        run: uv run --directory sdk mypy symph_sdk/ --config-file ../mypy.ini
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install uv
+        run: pip install uv
+      - name: Install dependencies
+        run: |
+          uv sync --directory core --group dev
+          uv sync --directory cli --group dev
+          uv sync --directory sdk --group dev
+      - name: Run tests (core)
+        run: uv run --directory core pytest --cov --cov-report=xml
+      - name: Run tests (cli)
+        run: uv run --directory cli pytest
+      - name: Run tests (sdk)
+        run: uv run --directory sdk pytest
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        with:
+          directory: core
+
+  check-docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install uv
+        run: pip install uv
+      - name: Install mkdocs
+        run: pip install mkdocs-material
+      - name: Build docs
+        run: mkdocs build --strict

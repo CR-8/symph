@@ -1,0 +1,62 @@
+site_name: Symph
+site_description: Self-hosted AI-powered media platform
+site_url: https://symph.sh/docs
+repo_url: https://github.com/symph/symph
+repo_name: symph/symph
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - content.tabs.link
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.emoji
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Architecture: architecture.md
+  - Deployment:
+      - deployment/index.md
+  - Plugins:
+      - plugins/development.md
+      - plugins/api-reference.md
+  - API Reference:
+      - api/index.md
+  - CLI Reference:
+      - cli/index.md
+  - Contributing: contributing.md
+  - Roadmap: roadmap.md
