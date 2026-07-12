@@ -10,7 +10,7 @@ from symph.database.session import db_manager
 
 @pytest.fixture
 async def authed_client():
-    cfg = SymphConfig(database={"url": "sqlite+aiosqlite://"}, auth={"mode": "jwt", "secret_key": "test-secret"})
+    cfg = SymphConfig(database={"url": "sqlite+aiosqlite://"}, auth={"enabled": True, "jwt_secret": "test-secret", "bcrypt_rounds": 4})
     app = create_app(cfg)
     await db_manager.create_all()
 

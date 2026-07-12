@@ -13,6 +13,9 @@ from symph.database.session import db_manager
 _bearer = HTTPBearer(auto_error=False)
 
 
+# ------------------------------------------------------------------
+# Backward-compatible CurrentUser wrapper
+# ------------------------------------------------------------------
 class CurrentUser:
     def __init__(self, user: User | None, token_payload: dict[str, object] | None = None) -> None:
         self._user = user
@@ -44,6 +47,43 @@ async def get_auth_service(request: Request) -> AuthService:
     return AuthService(cfg)
 
 
+# ------------------------------------------------------------------
+# New-style dependencies that return User directly
+# ------------------------------------------------------------------
+async def get_optional_current_user(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    auth: AuthService = Depends(get_auth_service),
+) -> User | None:
+    if credentials is None:
+        return None
+    token = credentials.credentials
+    user_id = auth.get_current_user_id(token)
+    if user_id is None:
+        return None
+    async with db_manager.session_factory() as session:
+        return await session.get(User, user_id)
+
+
+async def get_current_user_obj(
+    current: User | None = Depends(get_optional_current_user),
+) -> User:
+    if current is None:
+        raise AuthenticationError("Authentication required")
+    return current
+
+
+async def get_current_admin_user(
+    current: User = Depends(get_current_user_obj),
+) -> User:
+    if not current.is_admin:
+        raise AuthorizationError("Admin access required")
+    return current
+
+
+# ------------------------------------------------------------------
+# Legacy backward-compatible dependencies (return CurrentUser)
+# ------------------------------------------------------------------
 async def get_optional_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
     auth: AuthService = Depends(get_auth_service),

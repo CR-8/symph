@@ -89,6 +89,12 @@ def create_app(cfg: SymphConfig | None = None) -> FastAPI:
     app.include_router(storage_router)
 
     setup_middleware(app)
+
+    if cfg.auth.enabled:
+        from symph.api.middleware import AuthMiddleware
+
+        app.add_middleware(AuthMiddleware, config=cfg.auth)
+
     setup_error_handlers(app)
 
     return app
