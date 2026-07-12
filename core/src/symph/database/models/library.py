@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, DateTime, String
+from sqlalchemy import Boolean, DateTime, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from symph.database.base import Base, TimestampMixin, UUIDMixin
@@ -22,6 +22,7 @@ class Library(Base, UUIDMixin, TimestampMixin):
         comment="music, podcast, video, document, image",
     )
     enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    item_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     last_scanned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     items: Mapped[list[MediaItem]] = relationship(

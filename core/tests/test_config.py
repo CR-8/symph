@@ -12,7 +12,7 @@ class TestSymphConfig:
         assert cfg.server.host == "127.0.0.1"
         assert cfg.server.port == 8000
         assert cfg.database.url.startswith("sqlite+aiosqlite")
-        assert cfg.auth.mode == "none"
+        assert cfg.auth.enabled is False
         assert cfg.logging.level == "info"
         assert cfg.profile.name == "personal"
 
@@ -30,27 +30,27 @@ class TestProfileSystem:
     def test_personal_profile(self) -> None:
         overrides = PROFILES["personal"]
         assert overrides["server"]["host"] == "127.0.0.1"
-        assert overrides["auth"]["mode"] == "none"
+        assert overrides["auth"]["enabled"] is False
 
     def test_production_profile(self) -> None:
         overrides = PROFILES["production"]
         assert overrides["server"]["host"] == "0.0.0.0"
         assert overrides["server"]["workers"] == 4
-        assert overrides["auth"]["mode"] == "jwt"
+        assert overrides["auth"]["enabled"] is True
         assert overrides["monitoring"]["enabled"] is True
 
     def test_apply_profile_personal(self) -> None:
         cfg = SymphConfig()
         result = apply_profile_overrides(cfg, "personal")
         assert result.server.host == "127.0.0.1"
-        assert result.auth.mode == "none"
+        assert result.auth.enabled is False
 
     def test_apply_profile_production(self) -> None:
         cfg = SymphConfig()
         result = apply_profile_overrides(cfg, "production")
         assert result.server.host == "0.0.0.0"
         assert result.server.workers == 4
-        assert result.auth.mode == "jwt"
+        assert result.auth.enabled is True
 
     def test_unknown_profile_returns_unchanged(self) -> None:
         cfg = SymphConfig(profile={"name": "unknown"})
